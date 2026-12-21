@@ -1,0 +1,9 @@
+<resources>
+ <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+  <item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item>
+  <item name="android:colorAccent">#5682D9</item>
+ </style>
+ <style name="Relay" parent="@android:style/Theme.NoDisplay">
+  <item name="android:windowAnimationStyle">@null</item><item name="android:windowDisablePreview">true</item>
+ </style>
+</resources>
