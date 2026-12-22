@@ -1,0 +1,7 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:packageNames="moe.shizuku.privileged.api"
+ android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+ android:accessibilityFeedbackType="feedbackGeneric"
+ android:notificationTimeout="100"
+ android:canRetrieveWindowContent="true"
+ android:description="@string/starter_about"/>

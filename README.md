@@ -2,52 +2,92 @@
 
 [APK ダウンロード / Download APK](https://github.com/niyabebebe/OriginEnhance/releases/latest) · [English](#english)
 
-中国版 vivo X200 Pro で、ホームバーの長押しから「かこって検索」、電源ボタンの長押しから Gemini を呼び出す非公式アプリです。root は不要です。
+中国版 vivo X200 Pro（OriginOS 6）に、ライブ通知、かこって検索、Gemini、ボタン操作などを足す非公式アプリです。root は不要で、[Shizuku](https://shizuku.rikka.app/) を使います。
+
+## ライブ通知（島あり版）
+
+通話、ナビ、確認コード、届いた通知を、OriginOS 純正の島（Origin Island）にライブ通知として表示します。
+
+- **確認コード**：届いたコードを島に大きく表示し、「コピー」で貼り付けられます
+- **通話・ナビ**：進行中の通話や案内を島に表示します
+- **通知**：届いた通知を島に表示します。アプリごとにオン・オフできます
+
+音楽の表示は対象外です。
+
+## 2種類の APK
+
+| ファイル | ライブ通知 | パッケージ名 |
+|---|---|---|
+| OriginEnhance.apk（通常版） | なし | local.origin.enhance |
+| OriginEnhance-island.apk（島あり版） | あり | com.autonavi.minimap |
+
+ライブ通知を使うなら島あり版、それ以外は通常版を選んでください。0.3.0 からは通常版で上書き更新できます。
+
+**島あり版の注意：** OriginOS は決まったパッケージ名のアプリにしか島の表示を許しません。そのため島あり版は、高徳地図（Amap）と同じパッケージ名を使っています。
+- 高徳地図が入っている端末には入れられません。使うには高徳地図の削除が必要で、アプリ内のデータも消えます。
+- 島あり版を入れている間は、高徳地図を入れられません。アプリストアが高徳地図として更新を表示しても、更新しないでください。
+- このアプリは高徳地図や Alibaba とは無関係で、そのコードや素材を含みません。
+- 通常版と島あり版は別のアプリとして入ります。両方を同時に使わないでください。
+
+## できること
+
+| 機能 | 内容 |
+|---|---|
+| ライブ通知（島あり版のみ） | 通話・ナビ・確認コード・通知を島に表示 |
+| かこって検索 | 縦画面でホームバー中央を長押し（初期値 520 ms、350～1200 ms） |
+| Gemini | ロック解除中に電源を長押し（初期値 530 ms、530～1500 ms）。さらに押し続けると純正電源メニュー |
+| 電源2回押し | カメラを起動 |
+| 音量2回押し | 割り当てた操作を実行し、元の音量に戻す |
+| 右下スワイプ | Origin Player のオン・オフと再登録 |
+| 通知とバッテリー | 自動起動・連携起動・ポップアップ・電力の設定をまとめて変更。変更前の値を保存し、復元できます |
+| Shizuku の自動開始 | 「接続」を押すと、ユーザー補助で Shizuku の「開始」を代わりに押します（任意） |
 
 ## 使い方
 
 1. Google アプリと Gemini を設定し、標準アシスタントに Google を選びます。旧 PowerGemini は停止してください。
-2. [Shizuku](https://shizuku.rikka.app/) を起動し、Releases の OriginEnhance.apk をインストールします。
-3. Origin Enhance で Shizuku の使用を許可し、使いたい機能をオンにします。再起動後は Shizuku を再接続し、各スイッチを確認してください。
+2. Shizuku を起動し、Releases の APK をインストールします。
+3. Origin Enhance で「Shizuku に接続」を押して使用を許可し、使いたい機能をオンにします。端末の再起動後は、もう一度接続してください。
 
-| 操作 | 動作 | 初期値（調整範囲） |
-|---|---|---|
-| 縦画面でホームバー中央を長押し | Google のかこって検索 | 520 ms（350～1200 ms） |
-| ロック解除中に電源を長押し | 押したまま Gemini を呼び出し、さらに押し続けると純正電源メニューを表示 | 530 ms（530～1500 ms） |
+## 動作確認と注意点
 
-設定時間は判定のタイミングです。画面表示にはさらに時間がかかります。
+- 確認した端末は中国版 vivo X200 Pro（V2405A、OriginOS 6、Android 16、PD2405_A_16.1.25.1.W10）だけです。OS の非公開の仕組みに依存するため、他機種や OS 更新後の動作は未確認です。
+- 電源由来の小Vサービスを検出すると、押下約 527 ms 以降に com.vivo.agent 全体を強制停止します。設定時間より早く、他の小V処理も終了する場合があります。
+- 電源の検知は、直前3秒以内の再押下、音量の同時押し、消灯・ロック中を除外します。緊急 SOS の実通報試験は行っていません。問題があれば電源の検知だけをオフにできます。
+- 端末の設定を変更する機能があります。変更は自己責任で行い、先に現在の値を保存してください。
 
-### 動作確認と注意点
+## プライバシー
 
-- 中国版 vivo X200 Pro（V2405A、OriginOS 6、Android 16、PD2405_A_16.1.25.1.W10）で確認しました。入力デバイスや非公開の Google API に依存するため、他機種や更新後の動作は未確認です。
-- 検証端末では小Vの電源起動がオンで、Copilot 2種はユーザー0から削除済み、小Vのバックグラウンド動作は制限済みです。アプリはこれらの設定を変更しません。
-- 電源由来の小Vサービスを検出すると、押下約527 ms以降にユーザー0の com.vivo.agent 全体を強制停止します。設定時間より早く他の小V処理も終了する場合があります。ガイドが一瞬表示されることがあります。
-- 検知中は Shizuku 経由で対象の入力を読み取ります。入力を横取りせず、タッチ座標を保存・送信しません。検索時は Google が画面情報を取得する場合があります。
-- 直前3秒以内の再押下、送信前の音量併用、消灯・ロック時は起動対象外です。送信後は取り消せません。緊急SOSの実通報試験は行っていません。問題があれば電源の検知だけをオフにできます。
+- 検知中は Shizuku 経由でタッチとボタンの入力を読み取ります。入力を横取りせず、座標を保存・送信しません。検索時は Google が画面情報を取得する場合があります。
+- 島あり版は、許可すると通知を読み取ります。本文と確認コードは端末内だけで使い、保存も送信もしません。転送ログにはアプリ名と結果だけが残ります。
+- アプリはインターネット権限を持ちません。
 
 ## English
 
-Origin Enhance adds two long-press shortcuts to the Chinese vivo X200 Pro without root. This is an unofficial project.
+Origin Enhance is an unofficial utility for the Chinese vivo X200 Pro on OriginOS 6. It needs [Shizuku](https://shizuku.rikka.app/), not root. The interface is in Japanese.
 
-1. Set up the Google app and Gemini, select Google as the default assistant and stop any older PowerGemini service.
-2. Start [Shizuku](https://shizuku.rikka.app/), install OriginEnhance.apk from Releases and grant Shizuku access in Origin Enhance. Reconnect Shizuku and check both switches after a reboot.
-3. Enable either shortcut. Hold the center of the gesture bar in portrait for Circle to Search (520 ms, adjustable from 350 to 1200 ms). With the screen unlocked, hold Power for Gemini (530 ms, adjustable from 530 to 1500 ms). Keep holding for the system power menu. Display latency varies.
+**Two APKs.** `OriginEnhance.apk` is the standard build (`local.origin.enhance`) and updates 0.3.0 in place. `OriginEnhance-island.apk` adds **live notifications**: calls, navigation, one-time codes with a copy button, and other notifications appear on the Origin Island. OriginOS allows island cards only from package names it knows, so the island build uses the package name of Amap, `com.autonavi.minimap`. It cannot be installed alongside Amap: you would have to remove Amap and its data first. Do not accept a store update offered for it as Amap. This project is not affiliated with Amap or Alibaba and contains none of their code or assets. Do not run both builds at once.
 
-Tested on V2405A running OriginOS 6 and Android 16. The test phone had Jovi power activation enabled, two Copilot packages removed for user 0 and Jovi background activity restricted. The app leaves these settings unchanged. Device-specific input and private Google interfaces may change.
+**Features.** Circle to Search by holding the gesture bar, Gemini by holding Power, camera by double-pressing Power, actions by double-pressing a volume key (the volume is restored), an Origin Player corner-swipe switch, batch notification and battery settings with saved values for restore, and optional automatic Shizuku start through an accessibility service.
 
-**Jovi side effects.** When the power-triggered Jovi service is detected, the app force-stops the entire com.vivo.agent package for user 0 starting around 527 ms. This can interrupt unrelated tasks before your chosen threshold. The guide may flash briefly.
+**Limits.** Tested only on V2405A, build PD2405_A_16.1.25.1.W10. It relies on private system interfaces that may change. When the power-triggered Jovi service is detected, the app force-stops the entire com.vivo.agent package, which can interrupt unrelated Jovi tasks. Emergency SOS calls were not tested. Some features change device settings; save the current values first.
 
-**Input and privacy.** Shizuku reads input events without intercepting them. The app does not store or transmit touch coordinates. Google may access screen content during search. A repeat press within three seconds, volume chords before dispatch, a locked screen or a sleeping display block the request. Later input cannot retract it. Emergency SOS calls were not tested.
+**Privacy.** Input events are read through Shizuku without interception, and coordinates are never stored or sent. The island build reads notifications if you allow it; their text and codes stay on the device and are not stored. The app has no internet permission.
 
 ## 開発 / Development
 
-配布APKは ECJ、D8、aapt、zipalign、apksigner で作成しました。Gradle設定は参考用で未検証です。署名鍵は含みません。
+配布 APK は ECJ、D8、aapt、zipalign、apksigner で作成しました。Gradle 設定（`standard` と `island`）は参考用で未検証です。署名鍵は含みません。
 
-The published APK was built with ECJ, D8, aapt, zipalign and apksigner. The Gradle configuration is unverified. Signing keys are excluded.
+The published APKs were built with ECJ, D8, aapt, zipalign and apksigner. The Gradle configuration (flavors `standard` and `island`) is unverified. Signing keys are excluded.
 
-JDK で判定テストを実行 / Run the standalone timing tests with a JDK
+JDK で判定テストを実行 / Run a standalone timing test with a JDK
 
 ~~~sh
 javac -d out src/PowerGate.java tests/GateTest.java
 java -cp out local.origin.enhance.GateTest
 ~~~
+
+## ライセンス / License
+
+[GPL-3.0](LICENSE)。かこって検索の起動処理は [MiCTS](https://github.com/parallelcc/MiCTS)（GPL-3.0）を参考にしました。Shizuku API を利用しています。ライブ通知は [Origin Isle](https://github.com/fvhde/origin-isle) に着想を得て独自に書いたもので、そのコードは含みません。
+
+Licensed under GPL-3.0. The Circle to Search call was informed by [MiCTS](https://github.com/parallelcc/MiCTS) (GPL-3.0). Uses the Shizuku API. The live notification feature was inspired by [Origin Isle](https://github.com/fvhde/origin-isle) and written independently; it contains none of its code.

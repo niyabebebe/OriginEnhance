@@ -1,0 +1,4 @@
+<resources>
+ <string name="starter_label">Origin Enhance：Shizuku 自動開始</string>
+ <string name="starter_about">Enhance の「Shizuku に接続」を押したときだけ、Shizuku の「ワイヤレスデバッグで開始」の「開始」を代わりに押します。Shizuku 以外の画面は読み取りません。</string>
+</resources>

@@ -14,6 +14,50 @@ final class PowerKeys {
  private final FileInputStream[] streams=new FileInputStream[2];
  private final Context ctx;
  private volatile boolean running;
+ private boolean gemini;
+ private int[] actions=new int[5];
+ private VolumeGate volume=new VolumeGate();
+ // Slots 0 and 2 were the removed hold gestures; old settings may still carry values there.
+ synchronized boolean hasVolume(){return running&&(actions[1]+actions[3]>0);}
+ private static final int[] STREAMS={3,0,2,5,4};
+ private int[] before;
+ private int[] levels(){
+  int[] v=new int[STREAMS.length];
+  android.media.AudioManager a=ctx.getSystemService(android.media.AudioManager.class);
+  for(int i=0;i<v.length;i++)try{v[i]=a.getStreamVolume(STREAMS[i]);}catch(RuntimeException e){v[i]=-1;}
+  return v;
+ }
+ // Undo what the two presses did. Only streams that moved are written back.
+ private void restore(int[] old){
+  if(old==null)return;
+  android.media.AudioManager a=ctx.getSystemService(android.media.AudioManager.class);
+  int[] now=levels();int changed=0;
+  for(int i=0;i<old.length;i++)if(old[i]>=0&&now[i]>=0&&old[i]!=now[i])
+   try{a.setStreamVolume(STREAMS[i],old[i],0);changed++;}catch(RuntimeException e){Log.w("OEKeys","Volume restore refused "+STREAMS[i]);}
+  Log.i("OEKeys","Volume restored "+changed);
+ }
+ synchronized void disableGemini(){gemini=false;gate.cancel();if(!hasVolume())stop();}
+ synchronized void configure(int[] values)throws IOException{
+  if(values==null||values.length!=5)throw new IllegalArgumentException();
+  for(int i=0;i<5;i++)if(values[i]<0||values[i]>(i==4?1:5))throw new IllegalArgumentException();
+  values[0]=values[2]=0;
+  if(values[1]+values[3]>0)listen();
+  actions=values;before=null;volume=new VolumeGate();
+  if(!gemini&&!hasVolume())stop();
+ }
+ private void shortcut(int action,boolean asleep,int[] old){
+  try{
+   if(action<=3){
+    if(!unlocked()&&(!asleep||ctx.getSystemService(PowerManager.class).isInteractive()))return;
+    restore(old);
+    new ProcessBuilder("/system/bin/input","keyevent",action==1?"85":action==2?"87":"88").start();
+   }else if(unlocked()){
+    restore(old);
+    if(action==4)new ProcessBuilder("/system/bin/input","keyevent","219").start();
+    else new ProcessBuilder("/system/bin/am","start","--user","0","-a","android.media.action.STILL_IMAGE_CAMERA","-p","com.android.camera").start();
+   }
+  }catch(Exception ignored){}
+ }
  private volatile boolean suppressed;
  PowerKeys(Context c){ctx=c;}
  private boolean unlocked(){
@@ -33,11 +77,14 @@ final class PowerKeys {
  }
  synchronized void start(int ms)throws IOException{
   if(ms<530||ms>1500)throw new IllegalArgumentException();
-  gate.threshold=ms;gate.cancel();
+  if(!gemini&&!contains("1","/system/bin/settings","get","system","vivo_jovi_power_wakeup_switch"))throw new IllegalStateException("小Vの電源キー起動をオンにしてください");
+  listen();gate.threshold=ms;gate.cancel();gemini=true;
+ }
+ private void listen()throws IOException{
   if(running)return;
   if(!"V2405A".equals(Build.MODEL)||!unlocked())throw new IllegalStateException("画面ロックを解除してください");
   if(conflict())throw new IllegalStateException("PowerGemini を停止してください");
-  if(!contains("1","/system/bin/settings","get","system","vivo_jovi_power_wakeup_switch"))throw new IllegalStateException("小Vの電源キー起動をオンにしてください");
+
   String[] paths=new String[2];
   java.lang.Process list=new ProcessBuilder("/system/bin/getevent","-pl").redirectErrorStream(true).start();
   try(BufferedReader br=new BufferedReader(new InputStreamReader(list.getInputStream()))){
@@ -58,10 +105,10 @@ final class PowerKeys {
   }catch(IOException e){stop();throw e;}
  }
  synchronized void stop(){
-  running=false;gate.cancel();queue.removeCallbacksAndMessages(null);
+  running=false;gemini=false;actions=new int[5];gate.cancel();queue.removeCallbacksAndMessages(null);
   for(FileInputStream f:streams)if(f!=null)try{f.close();}catch(IOException ignored){}
  }
- synchronized int state(){return running?gate.threshold:0;}
+ synchronized int state(){return running&&gemini?gate.threshold:0;}
  private void read(FileInputStream f){
   byte[] buf=new byte[24*16];ByteBuffer b=ByteBuffer.wrap(buf).order(ByteOrder.nativeOrder());
   try{
@@ -78,6 +125,16 @@ final class PowerKeys {
  }
  private synchronized void event(int key,int value,long time){
   if(!running)return;
+  if(hasVolume()){
+   // Levels as they were before the first press of a possible double press.
+   if(key!=116&&value==1&&!volume.second(key,time))before=levels();
+   int slot=volume.event(key,value,time);
+   if(slot>=0&&actions[slot]!=0){
+    int[] current=actions,old=before;before=null;
+    queue.postDelayed(()->{synchronized(PowerKeys.this){if(running&&current==actions)shortcut(current[slot],current[4]!=0,old);}},60);
+   }
+  }
+  if(!gemini)return;
   int id=gate.event(key,value,time,key==116&&value!=2&&unlocked());
   if(key==116&&value==1){
    suppressed=false;

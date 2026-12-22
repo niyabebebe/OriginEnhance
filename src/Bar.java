@@ -10,7 +10,7 @@ import java.util.Arrays;
 
 /** X200 Pro only. Receive input passively. Never inject, grab or forward touchscreen data. */
 public final class Bar extends Binder {
- static final String PKG="local.origin.enhance";
+ static final String PKG=Flavor.PKG;
  private final Handler main=new Handler(Looper.getMainLooper());
  private Context ctx;
  private volatile boolean active;
@@ -36,6 +36,21 @@ public final class Bar extends Binder {
    ctx=system.createPackageContext("com.android.shell",0);
   }
   return ctx;
+ }
+ static final String GOOGLE="com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService";
+ static String secure(String... args)throws Exception{
+  String[] cmd=new String[args.length+1];cmd[0]="/system/bin/settings";System.arraycopy(args,0,cmd,1,args.length);
+  java.lang.Process p=new ProcessBuilder(cmd).start();
+  try(BufferedReader br=new BufferedReader(new InputStreamReader(p.getInputStream()))){String s=br.readLine();p.waitFor();return s==null||s.equals("null")?"":s.trim();}
+ }
+ // Google can be the chosen assistant while the OS has no voice interaction service; both gestures then do nothing.
+ private static String assistant(boolean repair)throws Exception{
+  if(!secure("get","secure","voice_interaction_service").isEmpty())return "ok";
+  if(!GOOGLE.equals(secure("get","secure","assistant")))return "other";
+  if(!repair)return "blank";
+  // OriginOS silently drops "settings put" from shell; the provider itself accepts the write.
+  new ProcessBuilder("/system/bin/content","insert","--uri","content://settings/secure","--bind","name:s:voice_interaction_service","--bind","value:s:"+GOOGLE).redirectErrorStream(true).redirectOutput(new File("/dev/null")).start().waitFor();
+  return GOOGLE.equals(secure("get","secure","voice_interaction_service"))?"ok":"failed";
  }
  private boolean available(){
   try{
@@ -111,21 +126,62 @@ public final class Bar extends Binder {
    touch=f;active=true;new Thread(()->read(f),"HomeBar").start();return;
   }  throw new IllegalStateException("vivo_ts を確認できません");
  }
- public synchronized boolean onTransact(int code,Parcel in,Parcel out,int flags)throws RemoteException {
+ private final Object uiLock=new Object();
+ public boolean onTransact(int code,Parcel in,Parcel out,int flags)throws RemoteException {
+  if(code!=11&&code!=12)return regular(code,in,out,flags);
+  in.enforceInterface(PKG);
+  int caller=Binder.getCallingUid();
+  long identity=Binder.clearCallingIdentity();
+  try{
+   Context c;
+   synchronized(this){c=context();}
+   if(c.getPackageManager().getApplicationInfo(PKG,0).uid!=caller)throw new SecurityException();
+   synchronized(uiLock){
+    if(code==12)OriginUi.runBatch(c,in,out);
+    else new OriginUi(c,in).run(in,out);
+   }
+  }catch(Exception|LinkageError e){
+   String msg=e.getMessage();
+   out.writeException(new IllegalStateException(msg!=null&&!msg.isEmpty()?msg:"設定操作を中断しました"));
+  }
+  finally{Binder.restoreCallingIdentity(identity);}
+  return true;
+ }
+ private synchronized boolean regular(int code,Parcel in,Parcel out,int flags)throws RemoteException {
   if(code==16777115){System.exit(0);return true;}
-  if(code<1||code>6)return super.onTransact(code,in,out,flags);
+  if(code<1||code>10)return super.onTransact(code,in,out,flags);
   in.enforceInterface(PKG);
   int caller=Binder.getCallingUid();
   long id=Binder.clearCallingIdentity();
   try{
    if(context().getPackageManager().getApplicationInfo(PKG,0).uid!=caller)throw new SecurityException();
+   if(code==10){
+    int mode=in.readInt();
+    String value=assistant(mode==1);
+    out.writeNoException();out.writeString(value);return true;
+   }
+   if(code==9){
+    String value=Player.run(context(),in.readInt());
+    out.writeNoException();out.writeString(value);return true;
+   }
+   if(code==7){
+    out.writeNoException();
+    out.writeString(OriginState.read(context(),"bg_start_up_apps"));
+    out.writeString(OriginState.read(context(),"start_bg_activity"));
+    return true;
+   }
    if(code==2)enable(in.readInt());
    if(code==3){active=false;main.removeCallbacks(hold);if(touch!=null){touch.close();touch=null;}}
    if(code==5){
     if(power==null)power=new PowerKeys(ctx);
     try{power.start(in.readInt());}catch(IOException e){throw new IllegalStateException("電源キーを確認できません");}
    }
-   if(code==6&&power!=null){power.stop();power=null;}
+   if(code==6&&power!=null){power.disableGemini();if(!power.hasVolume())power=null;}
+   if(code==8){
+    if(power==null)power=new PowerKeys(ctx);
+    power.configure(in.createIntArray());
+    if(power.state()==0&&!power.hasVolume())power=null;
+   }
    if(code==4){
     main.postDelayed(()->{
      try{
@@ -134,7 +190,7 @@ public final class Bar extends Binder {
      }catch(Exception ignored){}
     },400);
    }
-   out.writeNoException();out.writeInt(active?delay:0);out.writeInt(power==null?0:power.state());
+   out.writeNoException();out.writeInt(active?delay:0);out.writeInt(power==null?0:power.state());out.writeInt(power!=null&&power.hasVolume()?1:0);
   }catch(Exception e){out.writeException(new IllegalStateException(e.getMessage()));}
   finally{Binder.restoreCallingIdentity(id);}
   return true;
