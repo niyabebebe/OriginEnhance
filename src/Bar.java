@@ -12,6 +12,20 @@ import java.util.Arrays;
 public final class Bar extends Binder {
  static final String PKG=Flavor.PKG;
  private final Handler main=new Handler(Looper.getMainLooper());
+ { retireOlder(); }
+ /** A Shizuku restart can leave earlier helpers running, and each would react to the same keys. */
+ private static void retireOlder(){
+  File[] all=new File("/proc").listFiles();if(all==null)return;
+  for(File d:all){
+   if(!d.getName().matches("[0-9]+"))continue;
+   int pid=Integer.parseInt(d.getName());if(pid==android.os.Process.myPid())continue;
+   try(FileInputStream f=new FileInputStream(new File(d,"cmdline"))){
+    byte[] b=new byte[128];int n=f.read(b);if(n<=0)continue;
+    String name=new String(b,0,n);int end=name.indexOf(0);if(end>=0)name=name.substring(0,end);
+    if(name.equals(PKG+":homebar"))android.os.Process.killProcess(pid);
+   }catch(IOException ignored){}
+  }
+ }
  private Context ctx;
  private volatile boolean active;
  private PowerKeys power;
@@ -26,7 +40,7 @@ public final class Bar extends Binder {
    if(!active||!tracking||contacts!=1)return;
    tracking=false;
   }
-  if(SystemClock.uptimeMillis()-start<delay+180 && available() && active)Circle.invoke();
+  if(SystemClock.uptimeMillis()-start<delay+180 && available() && active)Behind.search();
  };
  private Context context() throws Exception {
   if(ctx==null){
@@ -34,6 +48,8 @@ public final class Bar extends Binder {
    Object thread=c.getMethod("currentActivityThread").invoke(null);
    Context system=(Context)c.getMethod("getSystemContext").invoke(thread);
    ctx=system.createPackageContext("com.android.shell",0);
+   // On Android 17 the first request for this service fails in a shell process; later ones work.
+   try{ctx.getSystemService(KeyguardManager.class);}catch(RuntimeException ignored){}
   }
   return ctx;
  }
@@ -61,6 +77,11 @@ public final class Bar extends Binder {
    if(!ctx.getSystemService(PowerManager.class).isInteractive())return deny("display off");
    if(ctx.getSystemService(KeyguardManager.class).isKeyguardLocked())return deny("keyguard");
    if(!ctx.getPackageManager().getApplicationInfo(PKG,0).enabled)return deny("disabled");
+   return stockOff();
+  }catch(Exception e){android.util.Log.e("OEState","preflight",e);return false;}
+ }
+ private boolean stockOff(){
+  try{
    int mode=-1;
    java.lang.Process query=new ProcessBuilder("/system/bin/settings","get","global","system_navigation_wake_up_switch").start();
    try(BufferedReader br=new BufferedReader(new InputStreamReader(query.getInputStream()))){if("0".equals(br.readLine()))mode=0;}
@@ -107,8 +128,8 @@ public final class Bar extends Binder {
   if(ms<350||ms>1200)throw new IllegalArgumentException();
   delay=ms;
   if(active)return;
-  if(!available())throw new IllegalStateException("縦画面・ロック解除・小Vのホームバー起動オフを確認してください");
-  if(!Build.MODEL.equals("V2405A")||Build.VERSION.SDK_INT!=36)throw new IllegalStateException("対応端末を確認してください");
+  if(!stockOff())throw new IllegalStateException("小Vのホームバー起動をオフにしてください");
+  if(!OriginState.supported())throw new IllegalStateException("対応端末を確認してください");
   java.lang.Process info=new ProcessBuilder("/system/bin/getevent","-pl").redirectErrorStream(true).start();
   String path=null,device=null,line;
   boolean xok=false,yok=false,ts=false;
@@ -126,6 +147,7 @@ public final class Bar extends Binder {
    touch=f;active=true;new Thread(()->read(f),"HomeBar").start();return;
   }  throw new IllegalStateException("vivo_ts を確認できません");
  }
+ private FrameWatch frames;
  private final Object uiLock=new Object();
  public boolean onTransact(int code,Parcel in,Parcel out,int flags)throws RemoteException {
   if(code!=11&&code!=12)return regular(code,in,out,flags);
@@ -149,7 +171,7 @@ public final class Bar extends Binder {
  }
  private synchronized boolean regular(int code,Parcel in,Parcel out,int flags)throws RemoteException {
   if(code==16777115){System.exit(0);return true;}
-  if(code<1||code>10)return super.onTransact(code,in,out,flags);
+  if((code<1||code>10)&&code!=13&&code!=14)return super.onTransact(code,in,out,flags);
   in.enforceInterface(PKG);
   int caller=Binder.getCallingUid();
   long id=Binder.clearCallingIdentity();
@@ -158,6 +180,14 @@ public final class Bar extends Binder {
    if(code==10){
     int mode=in.readInt();
     String value=assistant(mode==1);
+    out.writeNoException();out.writeString(value);return true;
+   }
+   if(code==14){
+    if(frames==null)frames=new FrameWatch(context());
+    frames.set(in.readString());out.writeNoException();return true;
+   }
+   if(code==13){
+    String value=Frame.run(in.readInt(),in.readInt(),in.readInt());
     out.writeNoException();out.writeString(value);return true;
    }
    if(code==9){

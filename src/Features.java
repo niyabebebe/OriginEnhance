@@ -117,6 +117,9 @@ final class Features {
   ui.row(toolCard,"🎵",ui.elevated,ui.ink,
    "Origin Player","右下スワイプのジェスチャー割り当て",null,0,v->Player.show(this));
   ui.divider(toolCard);
+  ui.row(toolCard,"🎞",ui.elevated,ui.ink,
+   "フレーム生成（実験中）","選んだゲームの動きを画面側で補って滑らかに",null,0,v->Frame.show(this));
+  ui.divider(toolCard);
   ui.row(toolCard,"📦",ui.elevated,ui.ink,
    "プリインストールの確認","システムアプリの一覧と分類（読み取り専用）",null,0,v->new Packages(this,true).show());
   ui.divider(toolCard);
@@ -126,9 +129,9 @@ final class Features {
   ui.row(toolCard,"💾",ui.elevated,ui.ink,
    "バックアップと復元","設定のエクスポートとインポート",null,0,v->m.backup.show());
   ui.divider(toolCard);
-  boolean read=prefs.getBoolean("read16",false);
+  boolean read=prefs.getBoolean("read17",false);
   ui.row(toolCard,"📝",ui.elevated,ui.ink,
-   "更新履歴","0.5.0 の変更点を確認",read?null:"NEW",4,v->Guide.news(this,null));
+   "更新履歴","0.6.0 の変更点を確認",read?null:"NEW",4,v->Guide.news(this,null));
 
   if(!prefs.contains("step"))root.post(()->{if(!m.isFinishing()&&!m.isDestroyed())Guide.open(this);});
  }

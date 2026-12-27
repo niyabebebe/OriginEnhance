@@ -153,7 +153,7 @@ final class PowerKeys {
  private void suppress(int id){
   if(suppressed||!valid(id)||!unlocked())return;
   try{
-   if(!contains("intent={act=com.vivo.intent.action.WAKEUP_AGENT_BY_POWER pkg=com.vivo.agent}",
+   if(!contains("intent={act=com.vivo.intent.action.WAKEUP_AGENT_BY_POWER ",
       "/system/bin/dumpsys","activity","services","com.vivo.agent"))return;
    if(!valid(id)||!unlocked())return;
    try{

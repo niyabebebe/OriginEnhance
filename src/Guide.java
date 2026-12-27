@@ -54,10 +54,10 @@ final class Guide {
  }
 
  static void news(Features f,Button button){
-  new AlertDialog.Builder(f.m).setTitle("0.5.0").setItems(new String[]{"Shizuku の自動開始と、検知の自動再開","音量2回押しのあと元の音量に戻す（長押しは廃止）","右下スワイプの Origin Player を切り替え","UI をカード・バッジ中心に見やすく刷新","通知とバッテリー一括最適化を高速化（直接起動・一覧使い回し）","電源2回押しでカメラ / 音量ボタン","0.3.0　電源長押し中にGeminiを起動"},(d,i)->{
-   switch(i){case 0:case 1:new Packages(f,false).show();break;case 2:f.cameraOptions();break;default:step(f,5);}
+  new AlertDialog.Builder(f.m).setTitle("0.6.0").setItems(new String[]{"選んだゲームでフレーム生成（実験中）","Android 17（OriginOS 7）に対応","電源長押しで小Vも起動する問題を修正","かこって検索から戻るとホームになる問題を修正","0.5.0　Shizuku の自動開始と、検知の自動再開","音量2回押しのあと元の音量に戻す（長押しは廃止）","右下スワイプの Origin Player を切り替え","UI をカード・バッジ中心に見やすく刷新","通知とバッテリー一括最適化を高速化（直接起動・一覧使い回し）","電源2回押しでカメラ / 音量ボタン","0.3.0　電源長押し中にGeminiを起動"},(d,i)->{
+   switch(i){case 0:Frame.show(f);break;case 1:case 2:case 3:break;case 4:case 5:new Packages(f,false).show();break;case 6:f.cameraOptions();break;default:step(f,5);}
   }).setPositiveButton("閉じる",null).show();
-  f.prefs.edit().putBoolean("read16",true).apply();
+  f.prefs.edit().putBoolean("read17",true).apply();
   if(button!=null)button.setText("更新履歴");
  }
 }

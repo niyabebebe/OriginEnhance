@@ -53,7 +53,7 @@ public class Main extends Activity implements ServiceConnection {
  }
 
  private final Handler ui=new Handler(Looper.getMainLooper());
- private final Shizuku.UserServiceArgs args=new Shizuku.UserServiceArgs(new ComponentName(Bar.PKG,Bar.class.getName())).daemon(true).processNameSuffix("homebar").version(81);
+ private final Shizuku.UserServiceArgs args=new Shizuku.UserServiceArgs(new ComponentName(Bar.PKG,Bar.class.getName())).daemon(true).processNameSuffix("homebar").version(87);
  private final Shizuku.OnBinderReceivedListener ready=()->runOnUiThread(()->check(false));
  private final Shizuku.OnBinderDeadListener dead=()->runOnUiThread(()->offline("Shizuku が停止しました"));
  private final Shizuku.OnRequestPermissionResultListener grant=(c,g)->runOnUiThread(()->{if(c==13&&g==0)check(false);});
@@ -89,9 +89,9 @@ public class Main extends Activity implements ServiceConnection {
   LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
   LinearLayout titleCol=new LinearLayout(this);titleCol.setOrientation(LinearLayout.VERTICAL);
   uiKit.text(titleCol,"Origin Enhance",28,ink,true,0);
-  uiKit.text(titleCol,"vivo X200 Pro • OriginOS 6 ユーティリティ",13,sub,false,2);
+  uiKit.text(titleCol,"vivo X200 Pro • OriginOS 6 / 7 ユーティリティ",13,sub,false,2);
   head.addView(titleCol,new LinearLayout.LayoutParams(0,-2,1f));
-  TextView ver=uiKit.statusPill("0.5.0",4);
+  TextView ver=uiKit.statusPill("0.6.0",4);
   head.addView(ver);
   root.addView(head,new LinearLayout.LayoutParams(-1,-2));
 
@@ -180,6 +180,28 @@ public class Main extends Activity implements ServiceConnection {
  void setToggle(boolean on){
   updating=true;toggle.setChecked(on);updating=false;
   if(circleDetail!=null)circleDetail.setVisibility(on?View.VISIBLE:View.GONE);
+ }
+
+ Runnable leave;
+ @Override protected void onStop(){super.onStop();if(leave!=null)leave.run();}
+ String frame(int from,int to)throws RemoteException{
+  IBinder b=service;
+  Parcel data=Parcel.obtain(),reply=Parcel.obtain();
+  try{
+   data.writeInterfaceToken(Bar.PKG);data.writeInt(android.os.Process.myPid());data.writeInt(from);data.writeInt(to);
+   if(b==null||!b.transact(13,data,reply,0))throw new IllegalStateException("Shizuku 未接続");
+   reply.readException();return reply.readString();
+  }finally{data.recycle();reply.recycle();}
+ }
+
+ void frames(String text)throws RemoteException{
+  IBinder b=service;
+  Parcel data=Parcel.obtain(),reply=Parcel.obtain();
+  try{
+   data.writeInterfaceToken(Bar.PKG);data.writeString(text);
+   if(b==null||!b.transact(14,data,reply,0))throw new IllegalStateException("Shizuku 未接続");
+   reply.readException();
+  }finally{data.recycle();reply.recycle();}
  }
 
  String player(int mode)throws RemoteException{
@@ -315,7 +337,7 @@ public class Main extends Activity implements ServiceConnection {
  }
  public void onServiceConnected(ComponentName n,IBinder s){binding=false;service=s;request(1);resume();
   // Harmless when the swipe is not assigned to Origin Player; the helper checks first.
-  new Thread(()->{try{player(3);}catch(Exception ignored){}},"PlayerLink").start();
+  new Thread(()->{try{player(3);}catch(Exception ignored){}try{frames(Frame.saved(this));}catch(Exception e){android.util.Log.w("OEFrame","resume",e);}},"PlayerLink").start();
  }
  private void want(String name,boolean on){getPreferences(0).edit().putBoolean("want_"+name,on).apply();}
  /** A restarted helper forgets everything; turn back on only what the user last left on. */

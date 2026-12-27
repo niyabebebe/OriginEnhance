@@ -16,7 +16,7 @@ public class Circle extends Activity {
   try {
    IBinder v=(IBinder)Class.forName("android.os.ServiceManager").getMethod("getService",String.class).invoke(null,"voiceinteraction");
    String name="com.android.internal.app.IVoiceInteractionManagerService";
-   if(Build.VERSION.SDK_INT!=36 || !name.equals(v.getInterfaceDescriptor())) throw new IllegalStateException();
+   if((Build.VERSION.SDK_INT!=36&&Build.VERSION.SDK_INT!=37) || !name.equals(v.getInterfaceDescriptor())) throw new IllegalStateException();
    Bundle b=new Bundle();
    b.putInt("omni.entry_point",1);
    b.putLong("invocation_time_ms",SystemClock.elapsedRealtime());

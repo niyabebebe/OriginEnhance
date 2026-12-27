@@ -403,7 +403,7 @@ final class OriginUi {
   return ok;
  }
  int exchange(int expected,int goal,boolean screenReady)throws Exception{
-  require(OriginState.supported()&&android.os.Process.myUid()==2000&&pkg.matches("[a-zA-Z0-9_.]+")&&!label.trim().isEmpty()
+  require(OriginState.tested()&&android.os.Process.myUid()==2000&&pkg.matches("[a-zA-Z0-9_.]+")&&!label.trim().isEmpty()
     &&i>=0&&i<4&&((expected==-1&&goal==-1)||(Optimize.valid(i,expected)&&Optimize.valid(i,goal)&&expected!=goal)));
   boolean dual=i==0||i==2;
   boolean needUnique=i==3;
@@ -428,9 +428,9 @@ final class OriginUi {
    for(int k=0;k<4&&after!=goal;k++){SystemClock.sleep(100);after=settled(goal);}
   }else{
    // OriginOS rows ignore ACTION_CLICK on the row itself: click the inner switch, then its containers.
-   // Popup row never commits this way, so it goes straight to the verified touch below.
+   // Auto-start and popup rows never commit this way, so they go straight to the verified touch below.
    after=expected;
-   if(i!=2){
+   if(!dual){
     AccessibilityNodeInfo inner=findCheckableChild(control);
     AccessibilityNodeInfo[] chain={inner,control.getParent()};
     for(int c=0;c<chain.length&&after!=goal;c++){
@@ -445,7 +445,7 @@ final class OriginUi {
    }
    // The on-screen switch can change without being committed: read the stored value back,
    // and only if it differs reopen the page fresh and send one real touch to the inner switch.
-   int real=i==2?-1:stored(goal,dual);
+   int real=dual?-1:stored(goal,false);
    if(real!=goal){
     if(i==2||dual)freshPage(goal);
     require(touchSwitch());
@@ -469,7 +469,7 @@ final class OriginUi {
   android.os.IBinder storage=in.readStrongBinder();
   int count=in.readInt();
   OriginUi op=new OriginUi(c);
-  op.require(OriginState.supported()&&android.os.Process.myUid()==2000&&mode>=0&&mode<=2&&storage!=null&&count>=0&&count<=200);
+  op.require(OriginState.tested()&&android.os.Process.myUid()==2000&&mode>=0&&mode<=2&&storage!=null&&count>=0&&count<=200);
   String[] pkgs=new String[count],labels=new String[count];
   int[] uids=new int[count];
   long[] installs=new long[count];

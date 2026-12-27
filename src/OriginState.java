@@ -11,7 +11,11 @@ import android.net.Uri;
 final class OriginState {
  private static final Pattern ROW=Pattern.compile("pkgname=([a-zA-Z0-9_.]+),\\s*pkguid=([0-9]+),\\s*currentstate=([01])");
  static boolean supported(){
-  return "V2405A".equals(Build.MODEL)&&Build.VERSION.SDK_INT==36&&"PD2405_A_16.1.25.1.W10".equals(Build.DISPLAY);
+  return "V2405A".equals(Build.MODEL)&&(Build.VERSION.SDK_INT==36||Build.VERSION.SDK_INT==37);
+ }
+ /** Changing settings walks through the stock screens, so only builds that were checked are allowed. */
+ static boolean tested(){
+  return supported()&&("PD2405_A_16.1.25.1.W10".equals(Build.DISPLAY)||"PD2405_A_17.2.15.7.W10".equals(Build.DISPLAY));
  }
  static String read(Context c,String table){
   if(!supported())return "";
