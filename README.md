@@ -4,6 +4,8 @@
 
 中国版 vivo X200 Pro（OriginOS 6 / 7）に、ライブ通知、フレーム生成、かこって検索、Gemini、ボタン操作などを足す非公式アプリです。root は不要で、[Shizuku](https://shizuku.rikka.app/) を使います。
 
+**X200 Pro 以外の機種は動作未確認です。よければ、動作したら [Issues](https://github.com/niyabebebe/OriginEnhance/issues) で教えてください。**機種名と OS のバージョンもあると助かります。なお今の版では、ホームバー長押し、電源・音量ボタンの操作、Origin Player の切り替え、通知とバッテリーの一括変更は X200 Pro（V2405A）以外では動きません。
+
 ## ライブ通知（島あり版）
 
 通話、ナビ、確認コード、届いた通知を、OriginOS 純正の島（Origin Island）にライブ通知として表示します。
@@ -66,6 +68,8 @@
 ## English
 
 Origin Enhance is an unofficial utility for the Chinese vivo X200 Pro on OriginOS 6 and 7. It needs [Shizuku](https://shizuku.rikka.app/), not root. The interface is in Japanese.
+
+**Other models are untested. If it works on yours, please let us know in [Issues](https://github.com/niyabebebe/OriginEnhance/issues)**, ideally with the model and OS version. In this version, the gesture-bar hold, power and volume button actions, the Origin Player switch and the batch settings only run on the X200 Pro (V2405A).
 
 **Two APKs.** `OriginEnhance.apk` is the standard build (`local.origin.enhance`) and updates earlier standard builds in place. `OriginEnhance-island.apk` adds **live notifications**: calls, navigation, one-time codes with a copy button, and other notifications appear on the Origin Island. OriginOS allows island cards only from package names it knows, so the island build uses the package name of Amap, `com.autonavi.minimap`. It cannot be installed alongside Amap: you would have to remove Amap and its data first. Do not accept a store update offered for it as Amap. This project is not affiliated with Amap or Alibaba and contains none of their code or assets. Do not run both builds at once.
 
