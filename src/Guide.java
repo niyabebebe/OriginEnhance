@@ -53,11 +53,19 @@ final class Guide {
   try{f.m.startActivity(intent);}catch(Exception e){f.info("開けません","対応するアプリが見つかりません。");}
  }
 
+ /** Shown once on models that were never checked. */
+ static void untested(Main m){
+  new AlertDialog.Builder(m).setTitle("この機種は動作未確認です")
+   .setMessage("確認できているのは中国版 X200 Pro だけです。使えない機能や、思わぬ動作があるかもしれません。\n\n機能は1つずつオンにして試し、おかしいときはオフにしてください。通知とバッテリーの一括変更は、この機種では使えません。\n\n動いた機能があれば、GitHub の Issues で教えてください。")
+   .setPositiveButton("わかった",(d,i)->m.getPreferences(0).edit().putBoolean("untested",true).apply())
+   .setNeutralButton("報告ページを開く",(d,i)->{try{m.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/niyabebebe/OriginEnhance/issues")));}catch(Exception e){android.widget.Toast.makeText(m,"ブラウザを開けません",android.widget.Toast.LENGTH_LONG).show();}})
+   .setCancelable(false).show();
+ }
  static void news(Features f,Button button){
-  new AlertDialog.Builder(f.m).setTitle("0.6.0").setItems(new String[]{"選んだゲームでフレーム生成（実験中）","Android 17（OriginOS 7）に対応","電源長押しで小Vも起動する問題を修正","かこって検索から戻るとホームになる問題を修正","0.5.0　Shizuku の自動開始と、検知の自動再開","音量2回押しのあと元の音量に戻す（長押しは廃止）","右下スワイプの Origin Player を切り替え","UI をカード・バッジ中心に見やすく刷新","通知とバッテリー一括最適化を高速化（直接起動・一覧使い回し）","電源2回押しでカメラ / 音量ボタン","0.3.0　電源長押し中にGeminiを起動"},(d,i)->{
-   switch(i){case 0:Frame.show(f);break;case 1:case 2:case 3:break;case 4:case 5:new Packages(f,false).show();break;case 6:f.cameraOptions();break;default:step(f,5);}
+  new AlertDialog.Builder(f.m).setTitle("0.6.1").setItems(new String[]{"0.6.1　他の vivo 機種でも試せるように（動作未確認）","0.6.0　選んだゲームでフレーム生成（実験中）","Android 17（OriginOS 7）に対応","電源長押しで小Vも起動する問題を修正","かこって検索から戻るとホームになる問題を修正","0.5.0　Shizuku の自動開始と、検知の自動再開","音量2回押しのあと元の音量に戻す（長押しは廃止）","右下スワイプの Origin Player を切り替え","UI をカード・バッジ中心に見やすく刷新","通知とバッテリー一括最適化を高速化（直接起動・一覧使い回し）","電源2回押しでカメラ / 音量ボタン","0.3.0　電源長押し中にGeminiを起動"},(d,i)->{
+   switch(i){case 1:Frame.show(f);break;case 0:case 2:case 3:case 4:break;case 5:case 6:new Packages(f,false).show();break;case 7:f.cameraOptions();break;default:step(f,5);}
   }).setPositiveButton("閉じる",null).show();
-  f.prefs.edit().putBoolean("read17",true).apply();
+  f.prefs.edit().putBoolean("read18",true).apply();
   if(button!=null)button.setText("更新履歴");
  }
 }

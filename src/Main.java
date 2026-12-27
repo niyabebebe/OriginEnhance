@@ -53,7 +53,7 @@ public class Main extends Activity implements ServiceConnection {
  }
 
  private final Handler ui=new Handler(Looper.getMainLooper());
- private final Shizuku.UserServiceArgs args=new Shizuku.UserServiceArgs(new ComponentName(Bar.PKG,Bar.class.getName())).daemon(true).processNameSuffix("homebar").version(87);
+ private final Shizuku.UserServiceArgs args=new Shizuku.UserServiceArgs(new ComponentName(Bar.PKG,Bar.class.getName())).daemon(true).processNameSuffix("homebar").version(89);
  private final Shizuku.OnBinderReceivedListener ready=()->runOnUiThread(()->check(false));
  private final Shizuku.OnBinderDeadListener dead=()->runOnUiThread(()->offline("Shizuku が停止しました"));
  private final Shizuku.OnRequestPermissionResultListener grant=(c,g)->runOnUiThread(()->{if(c==13&&g==0)check(false);});
@@ -89,9 +89,9 @@ public class Main extends Activity implements ServiceConnection {
   LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
   LinearLayout titleCol=new LinearLayout(this);titleCol.setOrientation(LinearLayout.VERTICAL);
   uiKit.text(titleCol,"Origin Enhance",28,ink,true,0);
-  uiKit.text(titleCol,"vivo X200 Pro • OriginOS 6 / 7 ユーティリティ",13,sub,false,2);
+  uiKit.text(titleCol,(OriginState.known()?"vivo X200 Pro • OriginOS 6 / 7 ユーティリティ":android.os.Build.MODEL+" • この機種は動作未確認"),13,sub,false,2);
   head.addView(titleCol,new LinearLayout.LayoutParams(0,-2,1f));
-  TextView ver=uiKit.statusPill("0.6.0",4);
+  TextView ver=uiKit.statusPill("0.6.1",4);
   head.addView(ver);
   root.addView(head,new LinearLayout.LayoutParams(-1,-2));
 
@@ -172,6 +172,7 @@ public class Main extends Activity implements ServiceConnection {
 
   uiKit.text(root,"端末の再起動後は Shizuku への接続が必要です。接続すると、前回オンだった検知を自動で再開します。",12,sub,false,16);
   setContentView(scroll);offline("未接続");
+  if(!OriginState.known()&&!getPreferences(0).getBoolean("untested",false))Guide.untested(this);
   Shizuku.addRequestPermissionResultListener(grant);Shizuku.addBinderDeadListener(dead);Shizuku.addBinderReceivedListenerSticky(ready);
  }
 

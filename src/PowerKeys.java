@@ -7,11 +7,11 @@ import java.io.*;
 import java.nio.*;
 import java.util.Locale;
 
-/** Passive V2405A key observer in the existing Shizuku user service. */
+/** Passive key observer in the existing Shizuku user service. */
 final class PowerKeys {
  private final PowerGate gate=new PowerGate();
  private final Handler queue=new Handler(Looper.getMainLooper());
- private final FileInputStream[] streams=new FileInputStream[2];
+ private FileInputStream[] streams={};
  private final Context ctx;
  private volatile boolean running;
  private boolean gemini;
@@ -82,24 +82,16 @@ final class PowerKeys {
  }
  private void listen()throws IOException{
   if(running)return;
-  if(!"V2405A".equals(Build.MODEL)||!unlocked())throw new IllegalStateException("画面ロックを解除してください");
+  if(!OriginState.supported())throw new IllegalStateException("vivo の Android 16 / 17 で使えます");
+  if(!unlocked())throw new IllegalStateException("画面ロックを解除してください");
   if(conflict())throw new IllegalStateException("PowerGemini を停止してください");
 
-  String[] paths=new String[2];
-  java.lang.Process list=new ProcessBuilder("/system/bin/getevent","-pl").redirectErrorStream(true).start();
-  try(BufferedReader br=new BufferedReader(new InputStreamReader(list.getInputStream()))){
-   String s,path=null;
-   while((s=br.readLine())!=null){
-    if(s.startsWith("add device"))path=s.substring(s.lastIndexOf(' ')+1);
-    if(s.contains("name:")&&s.contains("\"mtk-pmic-keys\""))paths[0]=path;
-    if(s.contains("name:")&&s.contains("\"gpio-keys\""))paths[1]=path;
-   }
-  }
+  java.util.List<Device> found=Bar.devices();
+  found=Device.buttons(found);
+  if(found==null)throw new IllegalStateException("電源・音量ボタンの入力を特定できません");
+  streams=new FileInputStream[found.size()];
   try{
-   for(int i=0;i<2;i++){
-    if(paths[i]==null||!paths[i].matches("/dev/input/event[0-9]+"))throw new IOException("input");
-    streams[i]=new FileInputStream(paths[i]);
-   }
+   for(int i=0;i<streams.length;i++)streams[i]=new FileInputStream(found.get(i).path);
    running=true;
    for(FileInputStream f:streams)new Thread(()->read(f),"OEKeys").start();
   }catch(IOException e){stop();throw e;}

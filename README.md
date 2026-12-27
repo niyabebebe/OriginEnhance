@@ -5,7 +5,7 @@
 中国版 vivo X200 Pro（OriginOS 6 / 7）に、ライブ通知、フレーム生成、かこって検索、Gemini、ボタン操作などを足す非公式アプリです。root は不要で、[Shizuku](https://shizuku.rikka.app/) を使います。
 
 **X200 Pro 以外の機種は動作未確認です。よければ、動作したら [Issues](https://github.com/niyabebebe/OriginEnhance/issues) で教えてください。**
-機種名と OS のバージョンもあると助かります。なお今の版では、ホームバー長押し、電源・音量ボタンの操作、Origin Player の切り替え、通知とバッテリーの一括変更は X200 Pro（V2405A）以外では動きません。
+機種名と OS のバージョンもあると助かります。0.6.1 からは、Android 16 / 17 の他の vivo・iQOO 機種でも各機能を試せます。端末の設定を大きく変える「通知とバッテリーの一括変更」だけは、確認済みの X200 Pro のビルドに限っています。
 
 ## ライブ通知（島あり版）
 
@@ -24,7 +24,7 @@
 | OriginEnhance.apk（通常版） | なし | local.origin.enhance |
 | OriginEnhance-island.apk（島あり版） | あり | com.autonavi.minimap |
 
-ライブ通知を使うなら島あり版、それ以外は通常版を選んでください。0.3.0 と 0.5.0 の通常版は通常版で、0.5.0 の島あり版は島あり版で上書き更新できます。
+ライブ通知を使うなら島あり版、それ以外は通常版を選んでください。以前の通常版は通常版で、以前の島あり版は島あり版で上書き更新できます。
 
 **島あり版の注意：** OriginOS は決まったパッケージ名のアプリにしか島の表示を許しません。そのため島あり版は、高徳地図（Amap）と同じパッケージ名を使っています。
 - 高徳地図が入っている端末には入れられません。使うには高徳地図の削除が必要で、アプリ内のデータも消えます。
@@ -54,7 +54,7 @@
 
 ## 動作確認と注意点
 
-- 確認した端末は中国版 vivo X200 Pro（V2405A）だけです。0.6.0 は OriginOS 7（Android 17、PD2405_A_17.2.15.7.W10）で確認しました。OriginOS 6（Android 16、PD2405_A_16.1.25.1.W10）は 0.5.0 までの確認で、0.6.0 では試していません。OS の非公開の仕組みに依存するため、他機種や他のビルドの動作は未確認です。
+- 確認した端末は中国版 vivo X200 Pro（V2405A）だけです。0.6.0 と 0.6.1 は OriginOS 7（Android 17、PD2405_A_17.2.15.7.W10）で確認しました。OriginOS 6（Android 16、PD2405_A_16.1.25.1.W10）は 0.5.0 までの確認で、0.6.0 以降では試していません。OS の非公開の仕組みに依存するため、他機種や他のビルドの動作は未確認です。
 - フレーム生成は実験中です。原神で自動のオン・オフを確認しましたが、長時間の発熱、電池、遅延と、他のゲームは未確認です。ゲームが元の fps（60 または 45）を保てないと、効果が出ないことがあります。
 - 電源由来の小Vサービスを検出すると、押下約 527 ms 以降に com.vivo.agent 全体を強制停止します。設定時間より早く、他の小V処理も終了する場合があります。
 - 電源の検知は、直前3秒以内の再押下、音量の同時押し、消灯・ロック中を除外します。緊急 SOS の実通報試験は行っていません。問題があれば電源の検知だけをオフにできます。
@@ -70,13 +70,13 @@
 
 Origin Enhance is an unofficial utility for the Chinese vivo X200 Pro on OriginOS 6 and 7. It needs [Shizuku](https://shizuku.rikka.app/), not root. The interface is in Japanese.
 
-**Other models are untested. If it works on yours, please let us know in [Issues](https://github.com/niyabebebe/OriginEnhance/issues)**, ideally with the model and OS version. In this version, the gesture-bar hold, power and volume button actions, the Origin Player switch and the batch settings only run on the X200 Pro (V2405A).
+**Other models are untested. If it works on yours, please let us know in [Issues](https://github.com/niyabebebe/OriginEnhance/issues)**, ideally with the model and OS version. From 0.6.1, other vivo and iQOO phones on Android 16 or 17 can try the features. Only the batch notification and battery settings stay limited to the X200 Pro builds that were checked.
 
 **Two APKs.** `OriginEnhance.apk` is the standard build (`local.origin.enhance`) and updates earlier standard builds in place. `OriginEnhance-island.apk` adds **live notifications**: calls, navigation, one-time codes with a copy button, and other notifications appear on the Origin Island. OriginOS allows island cards only from package names it knows, so the island build uses the package name of Amap, `com.autonavi.minimap`. It cannot be installed alongside Amap: you would have to remove Amap and its data first. Do not accept a store update offered for it as Amap. This project is not affiliated with Amap or Alibaba and contains none of their code or assets. Do not run both builds at once.
 
 **Features.** Circle to Search by holding the gesture bar, Gemini by holding Power, camera by double-pressing Power, actions by double-pressing a volume key (the volume is restored), experimental frame generation for the games you choose (60 to 120 or 45 to 90), an Origin Player corner-swipe switch, batch notification and battery settings with saved values for restore, and optional automatic Shizuku start through an accessibility service.
 
-**Limits.** Tested only on V2405A. Version 0.6.0 was tested on OriginOS 7 (Android 17), build PD2405_A_17.2.15.7.W10; OriginOS 6 (Android 16), build PD2405_A_16.1.25.1.W10, was last tested with 0.5.0. Automatic on/off of frame generation was checked with Genshin Impact only; heat, battery use and input delay were not measured. It relies on private system interfaces that may change. When the power-triggered Jovi service is detected, the app force-stops the entire com.vivo.agent package, which can interrupt unrelated Jovi tasks. Emergency SOS calls were not tested. Some features change device settings; save the current values first.
+**Limits.** Tested only on V2405A. Versions 0.6.0 and 0.6.1 were tested on OriginOS 7 (Android 17), build PD2405_A_17.2.15.7.W10; OriginOS 6 (Android 16), build PD2405_A_16.1.25.1.W10, was last tested with 0.5.0. Automatic on/off of frame generation was checked with Genshin Impact only; heat, battery use and input delay were not measured. It relies on private system interfaces that may change. When the power-triggered Jovi service is detected, the app force-stops the entire com.vivo.agent package, which can interrupt unrelated Jovi tasks. Emergency SOS calls were not tested. Some features change device settings; save the current values first.
 
 **Privacy.** Input events are read through Shizuku without interception, and coordinates are never stored or sent. The island build reads notifications if you allow it; their text and codes stay on the device and are not stored. The app has no internet permission.
 

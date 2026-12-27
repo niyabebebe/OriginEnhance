@@ -11,7 +11,7 @@ final class NotifyBatch {
  private static final AtomicBoolean busy=new AtomicBoolean();
  static void start(Packages p,CheckBox[] options,int mode){
   Main m=p.m;
-  if(!m.connected()||!OriginState.tested()){p.f.info("利用不可","対象ビルドと Shizuku 接続を確認してください。");return;}
+  if(!m.connected()||!OriginState.tested()){p.f.info("利用不可",OriginState.tested()?"Shizuku の接続を確認してください。":"端末の設定を変えるため、確認済みの X200 Pro のビルドだけで使えます。");return;}
   boolean[] mask=new boolean[4];
   StringBuilder msg=new StringBuilder();
   for(int i=0;i<4;i++)if(mask[i]=options[i].isChecked())msg.append("• ").append(Packages.names[i]).append("\n");

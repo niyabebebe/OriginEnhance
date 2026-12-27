@@ -129,9 +129,9 @@ final class Features {
   ui.row(toolCard,"💾",ui.elevated,ui.ink,
    "バックアップと復元","設定のエクスポートとインポート",null,0,v->m.backup.show());
   ui.divider(toolCard);
-  boolean read=prefs.getBoolean("read17",false);
+  boolean read=prefs.getBoolean("read18",false);
   ui.row(toolCard,"📝",ui.elevated,ui.ink,
-   "更新履歴","0.6.0 の変更点を確認",read?null:"NEW",4,v->Guide.news(this,null));
+   "更新履歴","0.6.1 の変更点を確認",read?null:"NEW",4,v->Guide.news(this,null));
 
   if(!prefs.contains("step"))root.post(()->{if(!m.isFinishing()&&!m.isDestroyed())Guide.open(this);});
  }

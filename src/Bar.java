@@ -8,7 +8,7 @@ import java.io.*;
 import java.nio.*;
 import java.util.Arrays;
 
-/** X200 Pro only. Receive input passively. Never inject, grab or forward touchscreen data. */
+/** Receive input passively. Never inject, grab or forward touchscreen data. */
 public final class Bar extends Binder {
  static final String PKG=Flavor.PKG;
  private final Handler main=new Handler(Looper.getMainLooper());
@@ -31,6 +31,7 @@ public final class Bar extends Binder {
  private PowerKeys power;
  private FileInputStream touch;
  private volatile int delay=520;
+ private volatile int maxX,maxY;
  private int slot,contacts,x=-1,y=-1,ox,oy;
  private long start;
  private boolean begin,tracking;
@@ -73,7 +74,7 @@ public final class Bar extends Binder {
    Display d=ctx.getSystemService(DisplayManager.class).getDisplay(0);
    android.graphics.Point size=new android.graphics.Point();
    d.getRealSize(size);
-   if(d.getRotation()!=0 || size.x!=1260 || size.y!=2800)return deny("rotation or size "+size);
+   if(d.getRotation()!=0 || !Device.covers(maxX,maxY,size.x,size.y))return deny("rotation or size "+size);
    if(!ctx.getSystemService(PowerManager.class).isInteractive())return deny("display off");
    if(ctx.getSystemService(KeyguardManager.class).isKeyguardLocked())return deny("keyguard");
    if(!ctx.getPackageManager().getApplicationInfo(PKG,0).enabled)return deny("disabled");
@@ -98,7 +99,7 @@ public final class Bar extends Binder {
     if(v>=0)contacts|=1<<slot;else contacts&=~(1<<slot);
     cancel();begin=slot==0&&v>=0&&contacts==1;
    }
-   if(slot==0){if(code==53)x=v; if(code==54)y=v;}
+   if(slot==0){if(code==53)x=Device.scale(v,maxX,12600); if(code==54)y=Device.scale(v,maxY,28000);}
   }else if(type==0&&code==3){cancel();contacts=0;begin=false;x=y=-1;}
   else if(type==0&&code==0){
    if(begin){
@@ -129,23 +130,18 @@ public final class Bar extends Binder {
   delay=ms;
   if(active)return;
   if(!stockOff())throw new IllegalStateException("小Vのホームバー起動をオフにしてください");
-  if(!OriginState.supported())throw new IllegalStateException("対応端末を確認してください");
+  if(!OriginState.supported())throw new IllegalStateException("vivo の Android 16 / 17 で使えます");
+  Device panel=Device.touch(devices());
+  if(panel==null)throw new IllegalStateException("画面のタッチ入力を特定できません");
+  maxX=panel.maxX;maxY=panel.maxY;
+  FileInputStream f=new FileInputStream(panel.path);
+  touch=f;active=true;new Thread(()->read(f),"HomeBar").start();
+ }
+ static java.util.List<Device> devices()throws IOException{
   java.lang.Process info=new ProcessBuilder("/system/bin/getevent","-pl").redirectErrorStream(true).start();
-  String path=null,device=null,line;
-  boolean xok=false,yok=false,ts=false;
-  try(BufferedReader br=new BufferedReader(new InputStreamReader(info.getInputStream()))){
-   while((line=br.readLine())!=null){
-    if(line.startsWith("add device")){path=line.substring(line.lastIndexOf(' ')+1);ts=false;xok=yok=false;}
-    if(line.contains("name:")&&line.contains("\"vivo_ts\""))ts=true;
-    if(ts&&line.contains("ABS_MT_POSITION_X")&&line.contains("max 12599,"))xok=true;
-    if(ts&&line.contains("ABS_MT_POSITION_Y")&&line.contains("max 27999,"))yok=true;
-    if(ts&&xok&&yok)device=path;
-   }
-  }
-  if(device!=null&&device.matches("/dev/input/event[0-9]+")){
-   FileInputStream f=new FileInputStream(device);
-   touch=f;active=true;new Thread(()->read(f),"HomeBar").start();return;
-  }  throw new IllegalStateException("vivo_ts を確認できません");
+  java.util.List<String> lines=new java.util.ArrayList<>();
+  try(BufferedReader br=new BufferedReader(new InputStreamReader(info.getInputStream()))){String s;while((s=br.readLine())!=null)lines.add(s);}
+  return Device.parse(lines);
  }
  private FrameWatch frames;
  private final Object uiLock=new Object();
