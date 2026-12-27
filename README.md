@@ -4,7 +4,8 @@
 
 中国版 vivo X200 Pro（OriginOS 6 / 7）に、ライブ通知、フレーム生成、かこって検索、Gemini、ボタン操作などを足す非公式アプリです。root は不要で、[Shizuku](https://shizuku.rikka.app/) を使います。
 
-**X200 Pro 以外の機種は動作未確認です。よければ、動作したら [Issues](https://github.com/niyabebebe/OriginEnhance/issues) で教えてください。**機種名と OS のバージョンもあると助かります。なお今の版では、ホームバー長押し、電源・音量ボタンの操作、Origin Player の切り替え、通知とバッテリーの一括変更は X200 Pro（V2405A）以外では動きません。
+**X200 Pro 以外の機種は動作未確認です。よければ、動作したら [Issues](https://github.com/niyabebebe/OriginEnhance/issues) で教えてください。**
+機種名と OS のバージョンもあると助かります。なお今の版では、ホームバー長押し、電源・音量ボタンの操作、Origin Player の切り替え、通知とバッテリーの一括変更は X200 Pro（V2405A）以外では動きません。
 
 ## ライブ通知（島あり版）
 
